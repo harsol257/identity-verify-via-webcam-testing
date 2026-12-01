@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>नेत्रहीन व्यक्तियों के लिए पहचान सत्यापन प्रशिक्षण उपकरण</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-color: #f0f2f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+            padding: 0 10px;
+        }
+
+        .video-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            max-width: 90vw;
+            max-height: 90vw;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            background-color: #000;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1); /* दर्पण प्रभाव (Mirror effect) */
+        }
+
+        /* अमेज़न केडीपी शैली का वर्गाकार फ्रेम */
+        .square-frame {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 70%;
+            height: 70%;
+            border: 3px solid #ffffff;
+            border-radius: 8px;
+            box-sizing: border-box;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* फ्रेम के चारों कोनों को मोटा और स्पष्ट बनाना */
+        .corner {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border-color: #007bff;
+            border-style: solid;
+        }
+
+        .top-left {
+            top: -3px;
+            left: -3px;
+            border-width: 5px 0 0 5px;
+            border-top-left-radius: 8px;
+        }
+
+        .top-right {
+            top: -3px;
+            right: -3px;
+            border-width: 5px 5px 0 0;
+            border-top-right-radius: 8px;
+        }
+
+        .bottom-left {
+            bottom: -3px;
+            left: -3px;
+            border-width: 0 0 5px 5px;
+            border-bottom-left-radius: 8px;
+        }
+
+        .bottom-right {
+            bottom: -3px;
+            right: -3px;
+            border-width: 0 5px 5px 0;
+            border-bottom-right-radius: 8px;
+        }
+
+        .instructions {
+            margin-top: 20px;
+            font-size: 1rem;
+            text-align: center;
+            padding: 0 20px;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        .status-message {
+            margin-top: 15px;
+            font-weight: bold;
+            color: #d9534f;
+            text-align: center;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 12px 24px;
+            font-size: 1rem;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        button:focus {
+            outline: 3px solid #80bdff;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>पहचान सत्यापन प्रशिक्षण उपकरण</h1>
+
+    <div class="video-container">
+        <video id="camera-stream" autoplay playsinline muted></video>
+        <div class="square-frame">
+            <div class="corner top-left"></div>
+            <div class="corner top-right"></div>
+            <div class="corner bottom-left"></div>
+            <div class="corner bottom-right"></div>
+        </div>
+    </div>
+
+    <p class="instructions">
+        • कृपया अपना चेहरा ऊपर दिए गए नीले वर्गाकार फ्रेम के अंदर रखें।<br>
+        • यह उपकरण नेत्रहीन व्यक्तियों को डिजिटल पहचान सत्यापन (Identity Verification) प्रक्रिया का अभ्यास करने और समझने में सहायता करने के लिए बनाया गया है।<br>
+        • स्क्रीन रीडर उपयोगकर्ताओं के लिए बटन पर उचित लेबल लगाए गए हैं।
+    </p>
+
+    <button id="start-btn" aria-label="कैमरा शुरू करें">कैमरा शुरू करें</button>
+    <div id="status" class="status-message" role="alert" aria-live="polite"></div>
+
+    <script>
+        const videoElement = document.getElementById('camera-stream');
+        const startButton = document.getElementById('start-btn');
+        const statusMessage = document.getElementById('status');
+
+        async function startCamera() {
+            try {
+                // कैमरा एक्सेस का अनुरोध
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: 'user', // फ्रंट कैमरे का उपयोग
+                        width: { ideal: 1280 },
+                        height: { ideal: 1280 }
+                    },
+                    audio: false
+                });
+
+                // वीडियो स्ट्रीम को HTML तत्व से जोड़ना
+                videoElement.srcObject = stream;
+                
+                // स्थिति संदेश अपडेट करना
+                statusMessage.textContent = 'कैमरा सफलतापूर्वक शुरू हो गया है। कृपया अपना चेहरा फ्रेम में संरेखित करें।';
+                statusMessage.style.color = '#28a745';
+                
+                // बटन को छुपाना ताकि बार-बार क्लिक न किया जाए
+                startButton.style.display = 'none';
+
+            } catch (error) {
+                console.error('कैमरा एक्सेस करने में त्रुटि:', error);
+                statusMessage.textContent = 'कैमरा एक्सेस नहीं किया जा सका। कृपया अपने ब्राउज़र की सेटिंग्स में कैमरे की अनुमति दें और पुनः प्रयास करें।';
+                statusMessage.style.color = '#d9534f';
+            }
+        }
+
+        // बटन पर क्लिक करने की घटना (Event Listener)
+        startButton.addEventListener('click', startCamera);
+
+        // पेज लोड होने पर स्क्रीन रीडर के लिए निर्देश
+        window.addEventListener('load', () => {
+            statusMessage.textContent = 'कैमरा शुरू करने के लिए "कैमरा शुरू करें" बटन दबाएं।';
+        });
+    </script>
+</body>
+</html>
